@@ -1,90 +1,36 @@
-#!/bin/sh
+#!/usr/bin/env bash
+set -euo pipefail
 
-# ./Scripts/build.sc.sh BUILD="1-beta1" VERSION="6.0.0" IOSVERSION="6.0.0" ANDROIDVERSION="6.0.0" MACVERSION="6.0.0"
-for ARGUMENT in "$@"
-do
-   KEY=$(echo $ARGUMENT | cut -f1 -d=)
-
-   KEY_LENGTH=${#KEY}
-   VALUE="${ARGUMENT:$KEY_LENGTH+1}"
-
-   export "$KEY"="$VALUE"
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+version=4.0.8
+ios_version=4.0.8
+mac_version=4.0.8
+revision=1
+for arg in "$@"; do
+    case "$arg" in
+        VERSION=*) version=${arg#*=} ;;
+        IOSVERSION=*) ios_version=${arg#*=} ;;
+        MACVERSION=*) mac_version=${arg#*=} ;;
+        BUILD=*) revision=${arg#*=} ;;
+        ANDROIDVERSION=*) ;; # Historical argument for the shared script template.
+        *) echo "Unknown argument: $arg" >&2; exit 2 ;;
+    esac
 done
-
-if [ -z "$VERSION" ]
-then
-echo "No target Argument for nuget version"
-else
-echo "$IOSVERSION" > Bindings/Starscream.Net.iOS/Readme.md
-sed -E -i "" "s/<Version>([0-9]{1,}\.)+[0-9]{1,}/<Version>$IOSVERSION.7/" Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj
-sed -E -i "" "s/<TargetFramework>net([0-9]{1,}\.)+[0-9]{1,}-ios/<TargetFramework>net7.0-ios/" Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj
-dotnet pack Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj --output NugetPackages --force --verbosity quiet --property WarningLevel=0 /clp:ErrorsOnly
-sed -E -i "" "s/<Version>([0-9]{1,}\.)+[0-9]{1,}/<Version>$IOSVERSION.8/" Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj
-sed -E -i "" "s/<TargetFramework>net([0-9]{1,}\.)+[0-9]{1,}-ios/<TargetFramework>net8.0-ios/" Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj
-dotnet pack Bindings/Starscream.Net.iOS/Starscream.Net.iOS.csproj --output NugetPackages --force --verbosity quiet --property WarningLevel=0 /clp:ErrorsOnly
-cd NugetPackages
-rm -rf scios
-unzip -n -q Starscream.Net.iOS.$IOSVERSION.7.nupkg -d scios
-unzip -n -q Starscream.Net.iOS.$IOSVERSION.8.nupkg -d scios
-rm Starscream.Net.iOS.$IOSVERSION.7.nupkg
-rm Starscream.Net.iOS.$IOSVERSION.8.nupkg
-cd ..
-echo "ios part nugets generated"
-echo "$MACVERSION" > Bindings/Starscream.Net.Mac/Readme.md
-sed -E -i "" "s/<Version>([0-9]{1,}\.)+[0-9]{1,}/<Version>$MACVERSION.7/" Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj
-sed -E -i "" "s/<TargetFramework>net([0-9]{1,}\.)+[0-9]{1,}-maccatalyst/<TargetFramework>net7.0-maccatalyst/" Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj
-dotnet pack Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj --output NugetPackages --force --verbosity quiet --property WarningLevel=0 /clp:ErrorsOnly
-sed -E -i "" "s/<Version>([0-9]{1,}\.)+[0-9]{1,}/<Version>$MACVERSION.8/" Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj
-sed -E -i "" "s/<TargetFramework>net([0-9]{1,}\.)+[0-9]{1,}-maccatalyst/<TargetFramework>net8.0-maccatalyst/" Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj
-dotnet pack Bindings/Starscream.Net.Mac/Starscream.Net.Mac.csproj --output NugetPackages --force --verbosity quiet --property WarningLevel=0 /clp:ErrorsOnly
-cd NugetPackages
-rm -rf scmac
-unzip -n -q Starscream.Net.Mac.$MACVERSION.7.nupkg -d scmac
-unzip -n -q Starscream.Net.Mac.$MACVERSION.8.nupkg -d scmac
-rm Starscream.Net.Mac.$MACVERSION.7.nupkg
-rm Starscream.Net.Mac.$MACVERSION.8.nupkg
-cd ..
-echo "mac part nugets generated"
-cd NugetPackages
-
-cp -R scmac/Readme.md scmac/Readme.txt
-cp -R scios/Readme.md scios/Readme.txt
-cp -R sc/Readme.md sc/Readme.txt
-
-mkdir scios/native/
-mkdir scios/native/lib
-mkdir scios/native/lib/ios
-cp -R scios/lib/net8.0-ios17.2/Starscream.Net.iOS.resources scios/native/lib/ios
-
-rm -rf scios/lib/net8.0-ios17.2/Starscream.Net.iOS.resources
-rm -rf scios/lib/net7.0-ios16.1/Starscream.Net.iOS.resources
-
-mkdir scmac/native
-mkdir scmac/native/lib
-mkdir scmac/native/lib/mac
-cp -R scmac/lib/net8.0-maccatalyst17.2/Starscream.Net.Mac.resources scmac/native/lib/mac
-
-rm -rf scmac/lib/net8.0-maccatalyst17.2/Starscream.Net.Mac.resources
-rm -rf scmac/lib/net7.0-maccatalyst16.1/Starscream.Net.Mac.resources
-
-sed -E -i "" "s/<version>([0-9]{1,}\.)+[0-9]{1,}/<version>$IOSVERSION.$BUILD/" Starscream.Net.iOS.nuspec
-sed -E -i "" "s/<version>([0-9]{1,}\.)+[0-9]{1,}/<version>$MACVERSION.$BUILD/" Starscream.Net.Mac.nuspec
-sed -E -i "" "s/<version>([0-9]{1,}\.)+[0-9]{1,}/<version>$VERSION.$BUILD/" Starscream.Net.nuspec
-
-nuget pack Starscream.Net.iOS.nuspec
-nuget pack Starscream.Net.Mac.nuspec
-nuget pack Starscream.Net.nuspec
-
-rm -rf scios
-rm -rf scmac
-
-# if  [ -z "$3" ]
-# then
-# echo "package ready"
-# unzip -n -q OpenTok.Net.webrtc.Dependency.Android.$VERSION.$2.nupkg -d webrtc
-# else 
-# dotnet nuget push OpenTok.Net.webrtc.Dependency.Android.$VERSION.$2.nupkg --api-key $3 --source https://api.nuget.org/v3/index.json --timeout 3000000
-# # rm OpenTok.Net.webrtc.Dependency.Android.$VERSION.$2.nupkg
-# fi
-# cd ..
+if [[ "$version" != 4.0.8 || "$ios_version" != 4.0.8 || "$mac_version" != 4.0.8 ]]; then
+    echo "The pinned Starscream source builds 4.0.8." >&2
+    exit 2
 fi
+if [[ ! "$revision" =~ ^[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+    echo "Invalid NuGet binding revision: $revision" >&2
+    exit 2
+fi
+
+./Scripts/build-native.sh
+package_version="$version.$revision"
+for platform in iOS Mac; do
+    dotnet pack "Bindings/Starscream.Net.$platform/Starscream.Net.$platform.csproj" \
+        --configuration Release --output NugetPackages -p:PackageVersion="$package_version"
+done
+dotnet pack NugetPackages/Starscream.Net.csproj --configuration Release \
+    --output NugetPackages -p:PackageVersion="$package_version"

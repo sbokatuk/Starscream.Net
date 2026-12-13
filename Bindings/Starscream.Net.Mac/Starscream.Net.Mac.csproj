@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>4.0.6.8</Version>
+    <Version>4.0.8.1</Version>
     <authors>s.bokatuk</authors>
     <owners>s.bokatuk</owners>
     <title>Xamarin bindings to the native Starscream Sockets Mac SDK.</title>
@@ -13,24 +13,21 @@
     <PackageId>Starscream.Net.Mac</PackageId>
     <AssemblyName>Starscream.Net.Mac</AssemblyName>
     <SynchReleaseVersion>false</SynchReleaseVersion>
-    <ReleaseVersion>4.2.6.1</ReleaseVersion>
-    <TargetFramework>net8.0-maccatalyst</TargetFramework>
+    <TargetFrameworks>net7.0-maccatalyst16.1;net8.0-maccatalyst17.2</TargetFrameworks>
+    <CompressBindingResourcePackage>true</CompressBindingResourcePackage>
     <Nullable>enable</Nullable>
     <ImplicitUsings>true</ImplicitUsings>
     <IsBindingProject>true</IsBindingProject>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <Compile Include="../ManagedApi.cs" />
     <ObjcBindingApiDefinition Include="ApiDefinition.cs" />
     <ObjcBindingCoreSource Include="StructsAndEnums.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Starscream.Net.Mac.targets">
-      <PackagePath>build/Starscream.Net.Mac.targets</PackagePath>
-    </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <NativeReference Include="Starscream.framework">
+    <None Include="../../artifacts/native/Starscream-LICENSE" Pack="true" PackagePath="licenses/" />
+    <NativeReference Include="../../artifacts/native/Starscream.xcframework">
       <Kind>Framework</Kind>
       <SmartLink>False</SmartLink>
       <Frameworks>Foundation</Frameworks>
