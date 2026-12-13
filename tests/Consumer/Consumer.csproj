@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ConsumerFramework Condition="'$(ConsumerFramework)' == ''">net8.0-ios18.0</ConsumerFramework>
+    <TargetFramework>$(ConsumerFramework)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.sbokatuk.starscream.tests</ApplicationId>
+    <EnableCodeSigning Condition="'$(ConsumerFramework)' == 'net8.0-ios18.0'">true</EnableCodeSigning>
+    <CodesignKey Condition="'$(ConsumerFramework)' == 'net8.0-ios18.0' and '$(RuntimeIdentifier)' == 'iossimulator-arm64'">-</CodesignKey>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <CheckEolWorkloads>false</CheckEolWorkloads>
+    <PackageVersionUnderTest Condition="'$(PackageVersionUnderTest)' == ''">4.0.8.1</PackageVersionUnderTest>
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../NugetPackages</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Starscream.Net" Version="[$(PackageVersionUnderTest)]" />
+  </ItemGroup>
+</Project>

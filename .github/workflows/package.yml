@@ -1,0 +1,36 @@
+name: Apple package checks
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+      - name: Install Apple workloads for both SDKs
+        run: |
+          dotnet workload install ios maccatalyst
+          cd "$RUNNER_TEMP"
+          echo '{"sdk":{"version":"9.0.100","rollForward":"latestFeature"}}' > global.json
+          dotnet workload install ios maccatalyst
+      - name: Build Starscream and pack all three NuGets
+        run: ./Scripts/build.sc.sh
+      - name: Run signed iOS simulator and Catalyst consumers
+        run: ./tests/run-consumers.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starscream-packages
+          path: NugetPackages/*.nupkg
+          if-no-files-found: error
